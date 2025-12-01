@@ -7,7 +7,7 @@ from copy import deepcopy
 import gymnasium as gym
 from gymnasium.spaces import Box 
 import jax.numpy as jnp
-from diffrax import diffeqsolve, Dopri5, ODETerm, SaveAt, PIDController
+from diffrax import diffeqsolve, Dopri5, ODETerm, SaveAt, PIDController, Heun
 
 from environment.utils import (
     band_pass_envelope, calc_beta_band_power,
@@ -245,9 +245,10 @@ class KuramotoJAX:
 
         # Define all needed for differential eq. solver
         self.ode_term = ODETerm(self.dynamics)
-        self.solver = Dopri5()
-        self.stepsize_controller = PIDController(rtol=1e-5, atol=1e-5)
-
+        # self.solver = Dopri5()
+        self.solver = Heun()
+        # self.stepsize_controller = PIDController(rtol=1e-5, atol=1e-5)
+        self.stepsize_controller = PIDController(rtol=1e-1, atol=1e-1)
 
     def dynamics(self, t, y, args):
         theta = jnp.fmod(y, 2*jnp.pi)
@@ -384,7 +385,6 @@ class SpatialKuramoto(gym.Env):
     self.spatial_var_episode = self.spatial_var_freq
 
     self.reset()
-
 
   def rescale_action(self, action):
     x, y = self.ppo_action_bounds  # original_range
